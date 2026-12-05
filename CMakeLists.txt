@@ -11,6 +11,7 @@ option(ENABLE_SANITIZERS "Enable ASan and UBSan" OFF)
 add_library(streamcsv_core
     src/mapped_file.cpp
     src/csv_parser.cpp
+    src/aggregator.cpp
 )
 
 target_include_directories(streamcsv_core PUBLIC
