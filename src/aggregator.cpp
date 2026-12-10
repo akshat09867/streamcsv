@@ -67,4 +67,43 @@ namespace streamcsv{
     std::size_t PSquareMedian::count() const noexcept{
         return count_;
     }
+
+    void SummaryStats::add(double x) noexcept{
+        if(count_==0){
+            min_=x;
+            max_=x;
+        }
+        else{
+            min_= std::min(*min_, x);
+            max_ = std::max(*max_, x);
+        }
+        sum_+= x;
+        count_++;
+        median_.update(x);
+    }
+    void SummaryStats::record_invalid() noexcept{
+        invalid_count_++;
+    }
+    std::size_t SummaryStats::count() const noexcept{
+        return count_;
+    }
+    std::size_t SummaryStats::invalid_count() const noexcept{
+        return invalid_count_;
+    }
+    std::optional<double> SummaryStats::min() const noexcept{
+        return min_;
+    }
+    std::optional<double> SummaryStats::max() const noexcept{
+        return max_;
+    }
+    double SummaryStats::sum() const noexcept{
+        return sum_;
+    }
+    std::optional<double> SummaryStats::median() const noexcept{
+        return median_.estimate();
+    }
+    std::optional<double> SummaryStats::mean() const noexcept{
+        if(count_==0) return std::nullopt;
+        return sum_/count_;
+    }
 }
