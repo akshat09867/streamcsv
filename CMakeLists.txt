@@ -14,7 +14,9 @@ add_library(streamcsv_core
     src/aggregator.cpp
     src/filter.cpp
     src/processor.cpp
+    src/thread_pool.cpp
 )
+
 
 target_include_directories(streamcsv_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include

@@ -3,9 +3,12 @@
 #include "streamcsv/csv_parser.hpp"
 #include "streamcsv/aggregator.hpp"
 #include "streamcsv/mapped_file.hpp"
+#include "streamcsv/thread_pool.hpp"
 #include<filesystem>
 #include<optional>
 #include<string_view>
+#include<algorithm>
+#include<exception>
 
 namespace streamcsv{
     SummaryStats process_file(const std::filesystem::path& path, const QueryConfig& config){
@@ -31,5 +34,29 @@ namespace streamcsv{
                  stats.add(*actual_);
         }
         return stats;
+    }
+    std::vector<FileResult> process_files(const std::vector<std::filesystem::path>& paths, const QueryConfig& config, std::size_t num_threads){
+        if(paths.empty()) return {};
+        std::vector<FileResult> results(paths.size());
+        {
+            ThreadPool pool(std::min<std::size_t>(num_threads, paths.size()));
+            for(std::size_t i=0; i<paths.size(); i++){
+                pool.enqueue([&, i](){
+                    try{
+                        results[i].path = paths[i];
+                        results[i].stats = process_file(results[i].path, config);
+                    }
+                    catch(const std::exception &err){
+                        results[i].err=err.what();
+                    }
+                    catch(...){
+                        results[i].err = "Unknown error";
+                    }
+                });
+
+
+            }
+        }
+        return results;
     }
 }

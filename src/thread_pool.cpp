@@ -35,9 +35,9 @@ namespace streamcsv{
             }
     }
     void ThreadPool::enqueue(std::function<void()> task){
-        if(stop_) return;
         {
             std::lock_guard<std::mutex> lock(mx_);
+            if(stop_) return;
             tasks_.emplace(std::move(task));
         }
         cv_.notify_one();
