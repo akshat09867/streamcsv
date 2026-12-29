@@ -29,17 +29,20 @@ namespace streamcsv{
             }
         }
         std::string_view trim(std::string_view s) noexcept{
-                auto a= s.find_first_not_of(" \t");
+                auto a= s.find_first_not_of(" \t\r");
                 if(a != std::string_view::npos){
                     s.remove_prefix(a);
                 }
                 else return {};
-                auto b= s.find_last_not_of(" \t");
+                auto b= s.find_last_not_of(" \t\r");
                 if(b != std::string_view::npos){
                     s.remove_suffix(s.size()- (b+1));
                 }
                 else return {};
-
+                if (s.size() >= 2 && s.front() == '"' && s.back() == '"') {
+                    s.remove_prefix(1);
+                    s.remove_suffix(1);
+                }
             return s;
         }
     }
